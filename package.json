@@ -1,0 +1,59 @@
+{
+  "name": "@blackout-machines/mcp-client",
+  "version": "0.1.0",
+  "description": "Streamable HTTP to Stdio proxy for Blackout Machines MCP server",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "blackout-machines-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "!dist/*.test.*",
+    "!dist/*.test.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc && chmod +x dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "npm run build && node --test dist/config.test.js dist/proxy.test.js dist/e2e.test.js",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/blackout-machines/mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/blackout-machines/mcp/issues"
+  },
+  "homepage": "https://blackout-machines.com",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "blackout-machines",
+    "streamable-http",
+    "stdio",
+    "proxy",
+    "claude",
+    "cursor",
+    "antigravity"
+  ],
+  "author": "Ariadna Soft OOD (Blackout Machines)",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}
