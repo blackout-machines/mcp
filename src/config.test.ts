@@ -52,8 +52,24 @@ void describe("parseConfig", () => {
     assert.equal(envUrlCfg.action, "run");
     assert.equal(envUrlCfg.environmentLabel, "stage");
 
+    const customLocalPortCfg = parseConfig(["node", "index.js", "local"], {
+      BM_LOCAL_PORT: "9000",
+      AUTHORIZATION: "Bearer bm_mcp_123",
+    });
+    assert.equal(customLocalPortCfg.action, "run");
+    assert.equal(customLocalPortCfg.environmentLabel, "local");
+    assert.equal(customLocalPortCfg.targetUrl, "http://127.0.0.1:9000/mcp");
+
+    assert.throws(
+      () =>
+        parseConfig(["node", "index.js", "local"], {
+          BM_LOCAL_PORT: "99999",
+          AUTHORIZATION: "Bearer bm_mcp_123",
+        }),
+      /Invalid BM_LOCAL_PORT/,
+    );
+
     for (const loopbackUrl of [
-      "http://127.0.0.1:8010/mcp",
       "http://localhost:8010/mcp",
       "http://[::1]:8010/mcp",
     ]) {
@@ -72,7 +88,6 @@ void describe("parseConfig", () => {
     for (const badUrl of [
       "http://blackout-machines.com/mcp",
       "http://stage.blackout-machines.com/mcp",
-      "http://local.blackout-machines.com/mcp",
     ]) {
       assert.throws(() => parseConfig(["node", "index.js", badUrl], env), /Insecure http:\/\//);
     }

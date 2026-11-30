@@ -86,18 +86,6 @@ export function formatTransportErrorMessage(
   }
 
   if (
-    statusCode === 530 ||
-    lowerMessage.includes(" 530") ||
-    lowerMessage.includes("error 1033") ||
-    lowerMessage.includes("argo tunnel")
-  ) {
-    return (
-      `Cloudflare Tunnel for ${config.targetUrl} appears offline (HTTP 530/1033). ` +
-      "Start cloudflared for local.blackout-machines.com or connect directly to http://127.0.0.1:8010/mcp."
-    );
-  }
-
-  if (
     statusCode === 502 ||
     lowerMessage.includes("econnrefused") ||
     lowerMessage.includes("bad gateway")

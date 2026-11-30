@@ -67,8 +67,9 @@ Options:
 
 Environment Variables:
   AUTHORIZATION            Required Bearer token ("Bearer bm_mcp_...")
-  CF_ACCESS_CLIENT_ID      Optional Cloudflare Zero Trust Service Token ID (for stage/local)
+  CF_ACCESS_CLIENT_ID      Optional Cloudflare Zero Trust Service Token ID (for stage)
   CF_ACCESS_CLIENT_SECRET  Optional Cloudflare Zero Trust Service Token Secret
+  BM_LOCAL_PORT            Optional local Django port override for 'local' preset (default: 8010)
   BM_MCP_URL               Optional fallback MCP URL if no CLI target is passed
   BM_MCP_ENV               Optional fallback preset (local | stage | prod)
   DEBUG                    Set to "true" or "1" for verbose stderr diagnostics
@@ -77,7 +78,6 @@ Examples:
   AUTHORIZATION="Bearer bm_mcp_..." npx -y @blackout-machines/mcp-client local
   AUTHORIZATION="Bearer bm_mcp_..." CF_ACCESS_CLIENT_ID="..." CF_ACCESS_CLIENT_SECRET="..." npx -y @blackout-machines/mcp-client stage
   AUTHORIZATION="Bearer bm_mcp_..." npx -y @blackout-machines/mcp-client prod
-  AUTHORIZATION="Bearer bm_mcp_..." npx -y @blackout-machines/mcp-client http://127.0.0.1:8010/mcp
 `);
 }
 

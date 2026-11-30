@@ -7,10 +7,25 @@ export type EnvironmentPreset = "local" | "stage" | "prod";
 export type EnvironmentLabel = EnvironmentPreset | "custom";
 
 export const ENVIRONMENT_URLS: Readonly<Record<EnvironmentPreset, string>> = {
-  local: "https://local.blackout-machines.com/mcp",
+  local: "http://127.0.0.1:8010/mcp",
   stage: "https://stage.blackout-machines.com/mcp",
   prod: "https://blackout-machines.com/mcp",
 };
+
+function resolveLocalPresetUrl(env: NodeJS.ProcessEnv): string {
+  const portRaw = env.BM_LOCAL_PORT?.trim();
+  if (!portRaw) {
+    return ENVIRONMENT_URLS.local;
+  }
+  if (!/^\d+$/.test(portRaw)) {
+    throw new Error(`Invalid BM_LOCAL_PORT '${portRaw}'. Expected a TCP port between 1 and 65535.`);
+  }
+  const portNum = Number(portRaw);
+  if (portNum < 1 || portNum > 65535) {
+    throw new Error(`Invalid BM_LOCAL_PORT '${portRaw}'. Expected a TCP port between 1 and 65535.`);
+  }
+  return `http://127.0.0.1:${String(portNum)}/mcp`;
+}
 
 export interface RunConfig {
   readonly action: "run";
@@ -153,7 +168,8 @@ function resolveTarget(
   if (presetCandidate !== undefined) {
     const normalized = presetCandidate.trim().toLowerCase();
     if (isEnvironmentPreset(normalized)) {
-      return { environmentLabel: normalized, targetUrl: ENVIRONMENT_URLS[normalized] };
+      const url = normalized === "local" ? resolveLocalPresetUrl(env) : ENVIRONMENT_URLS[normalized];
+      return { environmentLabel: normalized, targetUrl: url };
     }
     if (envFlag !== undefined) {
       throw new Error(`Unsupported environment '${envFlag}'. Use local, stage, or prod.`);
@@ -173,7 +189,8 @@ function resolveTarget(
     if (!isEnvironmentPreset(envPreset)) {
       throw new Error(`Unsupported BM_MCP_ENV '${envPreset}'. Use local, stage, or prod.`);
     }
-    return { environmentLabel: envPreset, targetUrl: ENVIRONMENT_URLS[envPreset] };
+    const url = envPreset === "local" ? resolveLocalPresetUrl(env) : ENVIRONMENT_URLS[envPreset];
+    return { environmentLabel: envPreset, targetUrl: url };
   }
 
   throw new Error(
@@ -183,25 +200,16 @@ function resolveTarget(
   );
 }
 
-/**
- * Masks sensitive bearer tokens before printing diagnostics to stderr.
- */
+/** Masks sensitive bearer tokens before printing diagnostics to stderr. */
 export function maskSecret(value: string): string {
-  if (value.length <= 14) {
-    return "***";
-  }
-  return `${value.slice(0, 14)}...`;
+  return value.length <= 14 ? "***" : `${value.slice(0, 14)}...`;
 }
 
-/**
- * Builds outbound HTTP headers for StreamableHTTPClientTransport requests.
- */
+/** Builds outbound HTTP headers for StreamableHTTPClientTransport requests. */
 export function buildRequestHeaders(
   config: Pick<RunConfig, "authToken" | "cfAccessClientId" | "cfAccessClientSecret">,
 ): Record<string, string> {
-  const headers: Record<string, string> = {
-    Authorization: config.authToken,
-  };
+  const headers: Record<string, string> = { Authorization: config.authToken };
   if (config.cfAccessClientId && config.cfAccessClientSecret) {
     headers["CF-Access-Client-Id"] = config.cfAccessClientId;
     headers["CF-Access-Client-Secret"] = config.cfAccessClientSecret;
@@ -209,9 +217,7 @@ export function buildRequestHeaders(
   return headers;
 }
 
-/**
- * Parses CLI flags, target environment/URL, and security credentials from argv and env.
- */
+/** Parses CLI flags, target environment/URL, and security credentials from argv and env. */
 export function parseConfig(argv: readonly string[], env: NodeJS.ProcessEnv): ConfigResult {
   const args = argv.slice(2);
 

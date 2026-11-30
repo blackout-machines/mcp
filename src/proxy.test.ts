@@ -57,7 +57,7 @@ void describe("JSON-RPC and transport diagnostics", () => {
     };
     const localConfig = {
       environmentLabel: "local" as const,
-      targetUrl: "https://local.blackout-machines.com/mcp",
+      targetUrl: "http://127.0.0.1:8010/mcp",
     };
 
     void it("formats 401 authentication errors", () => {
@@ -82,21 +82,6 @@ void describe("JSON-RPC and transport diagnostics", () => {
         stageConfig,
       );
       assert.match(redirectMsg, /Cloudflare Zero Trust Access/);
-    });
-
-    void it("diagnoses offline Cloudflare Tunnel (530/1033) on local", () => {
-      const msg530 = formatTransportErrorMessage(
-        new StreamableHTTPError(530, "Origin DNS error"),
-        localConfig,
-      );
-      assert.match(msg530, /cloudflared/);
-      assert.match(msg530, /http:\/\/127\.0\.0\.1:8010\/mcp/);
-
-      const msg1033 = formatTransportErrorMessage(
-        new Error("Error 1033 Argo Tunnel error"),
-        localConfig,
-      );
-      assert.match(msg1033, /HTTP 530\/1033/);
     });
 
     void it("diagnoses unreachable backend origin (502/ECONNREFUSED)", () => {

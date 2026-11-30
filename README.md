@@ -11,7 +11,7 @@ Supports all three Blackout Machines environments out of the box:
 
 | Environment | Preset | Endpoint | Security & Transport |
 | :--- | :--- | :--- | :--- |
-| **Local** | `local` | `https://local.blackout-machines.com/mcp` | HTTPS via Cloudflare Tunnel -> `127.0.0.1:8010` (offline fallback: `http://127.0.0.1:8010/mcp`) |
+| **Local** | `local` | `http://127.0.0.1:8010/mcp` | Direct local Docker container `bm_platform_local` (`BM_LOCAL_PORT` override) |
 | **Stage** | `stage` | `https://stage.blackout-machines.com/mcp` | HTTPS + Cloudflare Zero Trust Access (`CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET`) |
 | **Prod** | `prod` | `https://blackout-machines.com/mcp` | HTTPS + Bearer token (`AUTHORIZATION`) |
 
@@ -20,8 +20,8 @@ Supports all three Blackout Machines environments out of the box:
 ## Quick Start (`npx`)
 
 ```bash
-# Production
-AUTHORIZATION="Bearer bm_mcp_YOUR_TOKEN" npx -y @blackout-machines/mcp-client prod
+# Local (direct connection to bm_platform_local on 127.0.0.1:8010)
+AUTHORIZATION="Bearer bm_mcp_LOCAL_TOKEN" npx -y @blackout-machines/mcp-client local
 
 # Stage (with Cloudflare Zero Trust Service Token)
 AUTHORIZATION="Bearer bm_mcp_STAGE_TOKEN" \
@@ -29,11 +29,8 @@ CF_ACCESS_CLIENT_ID="YOUR_CF_ID" \
 CF_ACCESS_CLIENT_SECRET="YOUR_CF_SECRET" \
 npx -y @blackout-machines/mcp-client stage
 
-# Local (via Cloudflare Tunnel -> https://local.blackout-machines.com/mcp)
-AUTHORIZATION="Bearer bm_mcp_LOCAL_TOKEN" npx -y @blackout-machines/mcp-client local
-
-# Local offline loopback fallback (without Cloudflare Tunnel)
-AUTHORIZATION="Bearer bm_mcp_LOCAL_TOKEN" npx -y @blackout-machines/mcp-client http://127.0.0.1:8010/mcp
+# Production
+AUTHORIZATION="Bearer bm_mcp_YOUR_TOKEN" npx -y @blackout-machines/mcp-client prod
 ```
 
 ---
@@ -78,26 +75,6 @@ Add one or all environments to your IDE's MCP config:
 }
 ```
 
-> **Note:** For `local`, if you protect `local.blackout-machines.com` behind Cloudflare Zero Trust Access, you can add `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` to `blackout-machines-local` as well.
-
----
-
-## Local Cloudflare Tunnel (`local.blackout-machines.com`)
-
-In local development, traffic between MCP/clients and Django runs through a local **Cloudflare Tunnel** (`https://local.blackout-machines.com` -> `http://127.0.0.1:8010`).
-
-- **Never store tunnel tokens in `.env` files inside repositories** — export `BM_CLOUDFLARE_TUNNEL_TOKEN` in your shell/Keychain.
-- **Never use global `pkill cloudflared`** if you run tunnels for other projects on the same machine — manage Blackout Machines via a dedicated PID file:
-
-```bash
-# Start tunnel in background with isolated PID and log
-nohup cloudflared tunnel --no-autoupdate run --token "$BM_CLOUDFLARE_TUNNEL_TOKEN" \
-  > /tmp/bm_cloudflared.log 2>&1 & echo $! > /tmp/bm_cloudflared.pid
-
-# Stop only the Blackout Machines tunnel
-kill "$(cat /tmp/bm_cloudflared.pid)" && rm -f /tmp/bm_cloudflared.pid
-```
-
 ---
 
 ## CLI Options & Environment Variables
@@ -112,8 +89,9 @@ kill "$(cat /tmp/bm_cloudflared.pid)" && rm -f /tmp/bm_cloudflared.pid
 | Variable | Required | Description |
 | :--- | :--- | :--- |
 | `AUTHORIZATION` | **Yes** | Bearer token bound to an active Django user (`Bearer bm_mcp_...`) |
-| `CF_ACCESS_CLIENT_ID` | Conditional | Cloudflare Zero Trust Access Client ID (must pair with secret) |
-| `CF_ACCESS_CLIENT_SECRET` | Conditional | Cloudflare Zero Trust Access Client Secret (must pair with ID) |
+| `CF_ACCESS_CLIENT_ID` | Conditional | Cloudflare Zero Trust Access Client ID (for `stage`, must pair with secret) |
+| `CF_ACCESS_CLIENT_SECRET` | Conditional | Cloudflare Zero Trust Access Client Secret (for `stage`, must pair with ID) |
+| `BM_LOCAL_PORT` | No | Local Django port override for the `local` preset (default: `8010`) |
 | `BM_MCP_URL` | No | Fallback MCP endpoint URL when no CLI target is provided |
 | `BM_MCP_ENV` | No | Fallback preset (`local`, `stage`, or `prod`) |
 | `DEBUG` | No | Set to `"true"` or `"1"` for verbose diagnostics on `stderr` |
