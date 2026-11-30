@@ -41,9 +41,9 @@ export function getPackageVersion(): string {
     const pkgUrl = new URL("../package.json", import.meta.url);
     const content = readFileSync(pkgUrl, "utf-8");
     const parsed = JSON.parse(content) as PackageMetadata;
-    return parsed.version ?? "0.1.0";
+    return parsed.version ?? "0.1.1";
   } catch {
-    return "0.1.0";
+    return "0.1.1";
   }
 }
 
